@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Inbox</title>
+</head>
+
+<body>
+    <h1>Inbox for {{ me }}</h1>
+    <ul>
+        {% for t in threads %}
+        <li><a href="{{ url_for('thread', thread_id = t.id) }}">{{ t.recipient }}</a></li>
+        {% endfor %}
+    </ul>
+    <form method="POST">
+        <textarea name="new_mail" placeholder="Ny mailtråd"></textarea><br>
+        <textarea name="subject" placeholder="subject"></textarea><br>
+        <button type="submit">Ny tråd</button>
+    </form>
+
+    <form method="POST">
+        <button name='imap' value='imap' type="submit">Hent mails</button>
+    </form>
+</body>
+
+</html>

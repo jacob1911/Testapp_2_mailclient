@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Thread: {{ me }} vs {{ other }}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/chessboard-js/1.0.0/chessboard-1.0.0.min.css" />
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chessboard-js/1.0.0/chessboard-1.0.0.min.js"></script>
+
+    <style>
+        #boardContainer {
+            display: none;
+            margin-top: 20px;
+            
+        }
+
+        .message {
+            border-bottom: 1px solid #ccc;
+            padding: 5px;
+        }
+
+        #board,
+        #boardContainer {
+            touch-action: none;
+            /* Prevent default scrolling on touch devices */
+            user-select: none;
+            /* Prevent text selection while dragging */
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Conversation between {{ me }} and {{ other }}</h1>
+    <h1>You have won {{ won_count }}</h1>
+
+    <h3>Messages:</h3>
+    {% for msg in messages %}
+    <div class="message">
+        <b>{{ msg.sender }}</b>: {{ msg.body }}
+        {% if msg.move %}<i>(Move: {{ msg.move }})</i>{% endif %}
+        <small>{{ msg.timestamp }}</small>
+    </div>
+    {% endfor %}
+
+    <button id="replyBtn">Reply with chess move</button>
+
+    <div id="boardContainer">
+        <div id="board" style="width: 400px"></div>
+        <form method="post">
+            <textarea name="body" placeholder="Write your reply"></textarea><br>
+            <input type="hidden" name="move" id="moveInput" />
+            <button type="submit">Send</button>
+        </form>
+    </div>
+
+
+
+
+    <script>
+        let game = new Chess("{{ fen }}");
+        let board;
+
+        document.getElementById("replyBtn").addEventListener("click", function () {
+            document.getElementById("boardContainer").style.display = "block";
+            this.style.display = "none";
+
+            board = Chessboard("board", {
+                draggable: true,
+                position: "{{ fen }}",
+                pieceTheme: '/static/img/chesspieces/wikipedia/{piece}.png',
+                onDrop: function (source, target) {
+                    let move = game.move({ from: source, to: target, promotion: "q" });
+                    if (move === null) return "snapback";
+                    document.getElementById("moveInput").value = move.from + move.to + (move.promotion ? move.promotion : "");
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
